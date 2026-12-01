@@ -8,7 +8,7 @@ const USAGE = `Usage: node bin/meaning-lock.mjs original.md revised.md [options]
 Compare factual details in two local UTF-8 text or Markdown files.
 
 Options:
-  --format json|html   Report format (default: json)
+  --format json|html|summary   Report format (default: json)
   --lang zh|en         HTML report language (default: en)
   --output path        Write the report to a file instead of stdout
   --fail-on-change     Exit 1 when the report contains findings
@@ -44,7 +44,7 @@ function parseArgs(args) {
       }
       i += 1;
       if (arg === '--format') {
-        if (value !== 'json' && value !== 'html') throw new CliError('--format must be json or html.');
+        if (!['json', 'html', 'summary'].includes(value)) throw new CliError('--format must be json, html or summary.');
         options.format = value;
       } else if (arg === '--lang') {
         if (value !== 'zh' && value !== 'en') throw new CliError('--lang must be zh or en.');
@@ -143,7 +143,15 @@ async function main() {
   try { engine = await import('../dist/core.js'); }
   catch { throw new CliError('Cannot load the comparison engine. Run npm run build first.'); }
   const report = engine.compareText(original.text, revised.text);
-  const output = options.format === 'html'
+  const categoryCounts = {};
+  if (options.format === 'summary') {
+    for (const finding of report.findings) {
+      categoryCounts[finding.category] = (categoryCounts[finding.category] ?? 0) + 1;
+    }
+  }
+  const output = options.format === 'summary'
+    ? JSON.stringify({ findings: report.findings.length, categories: categoryCounts, sentences: report.stats })
+    : options.format === 'html'
     ? engine.renderReportHtml(report, [], options.lang)
     : engine.serializeReport(report, []);
   if (options.output !== undefined) {

@@ -83,3 +83,5 @@ The core lives in `src/core`, the workbench in `src/App.tsx`, and the CLI in `bi
 ## License and inspiration
 
 MIT © 2026 [cloudwallker](https://github.com/cloudwallker). The editing workflows of [Humanizer](https://github.com/blader/humanizer) and [Humanizer-zh](https://github.com/op7418/Humanizer-zh) inspired the use case. The checker and application are implemented independently.
+
+Choose `--format summary` to emit only the finding count, counts by category and sentence totals. It supports `--output` and `--fail-on-change` for CI.
