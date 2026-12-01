@@ -83,3 +83,5 @@ Vitest 覆盖检查规则、报告导出、Worker 边界和 CLI。Playwright 覆
 ## 许可证与需求参考
 
 MIT © 2026 [cloudwallker](https://github.com/cloudwallker)。需求场景参考了 [Humanizer](https://github.com/blader/humanizer) 和 [Humanizer-zh](https://github.com/op7418/Humanizer-zh) 的编辑流程。检查引擎与应用代码独立实现。
+
+使用 `--format summary` 可只输出发现总数、各类数量及句子统计，支持 `--output` 和 `--fail-on-change`。
