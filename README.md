@@ -21,6 +21,8 @@ Meaning Lock compares an original with an edited version and brings changes to n
 
 The built-in examples cover a Chinese financial summary, an English product description, a technical document, and equivalent units with reordered sentences.
 
+Add `--fail-on-category number` to the CLI to fail CI specifically for numeric changes. The output still includes all categories for human review.
+
 ## Start locally
 
 Use **Node.js 24 or newer** and npm.
