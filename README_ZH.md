@@ -91,3 +91,7 @@ MIT © 2026 [cloudwallker](https://github.com/cloudwallker)。需求场景参考
 空代码块可在下一行直接闭合，后续正文继续检查数字变化，支持 Windows 换行符。
 
 使用 `--format summary` 可只输出发现总数、各类数量及句子统计，支持 `--output` 和 `--fail-on-change`。
+
+## 一次检查多个类别
+
+运行 `node bin/meaning-lock.mjs original.md revised.md --fail-on-category number --fail-on-category date`。数字或日期任一类别出现变化即返回 1。报告仍保留其他类别的发现，重复类别只计算一次，不能同时使用 `--fail-on-change`。

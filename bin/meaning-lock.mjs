@@ -12,11 +12,11 @@ Options:
   --lang zh|en         HTML report language (default: en)
   --output path        Write the report to a file instead of stdout
   --fail-on-change     Exit 1 when the report contains findings
-  --fail-on-category NAME  Exit 1 for changes in number, date, qualifier, link, code, content or alignment
+  --fail-on-category NAME  Repeat to select several categories. Exit 1 for changes in number, date, qualifier, link, code, content or alignment
   --help               Show this help without loading the engine
 
 Use -- before filenames that begin with a dash.
-Exit codes: 0 completed, 1 findings with --fail-on-change, 2 error.
+Exit codes: 0 completed, 1 matching findings under a failure policy, 2 error.
 Limits: 200000 bytes per input; engine limit: 50000 characters.
 `;
 
@@ -24,7 +24,7 @@ class CliError extends Error {}
 
 function parseArgs(args) {
   if (args.length === 1 && args[0] === '--help') return { help: true };
-  const options = { format: 'json', lang: 'en', output: undefined, failOnChange: false };
+  const options = { format: 'json', lang: 'en', output: undefined, failOnChange: false, failCategories: new Set() };
   const paths = [];
   const seen = new Set();
   let terminated = false;
@@ -36,7 +36,7 @@ function parseArgs(args) {
       if (!['--format', '--lang', '--output', '--fail-on-category', '--fail-on-change'].includes(arg)) {
         throw new CliError(`Unknown option: ${arg}. Use --help for usage.`);
       }
-      if (seen.has(arg)) throw new CliError(`Duplicate option: ${arg}. Supply it only once.`);
+      if (seen.has(arg) && arg !== '--fail-on-category') throw new CliError(`Duplicate option: ${arg}. Supply it only once.`);
       seen.add(arg);
       if (arg === '--fail-on-change') { options.failOnChange = true; continue; }
       const value = args[i + 1];
@@ -50,14 +50,14 @@ function parseArgs(args) {
       } else if (arg === '--fail-on-category') {
         if (!['number', 'date', 'qualifier', 'link', 'code', 'content', 'alignment'].includes(value))
           throw new CliError('Unknown finding category.');
-        options.failCategory = value;
+        options.failCategories.add(value);
       } else if (arg === '--lang') {
         if (value !== 'zh' && value !== 'en') throw new CliError('--lang must be zh or en.');
         options.lang = value;
       } else options.output = value;
     } else paths.push(arg);
   }
-  if (options.failOnChange && options.failCategory) throw new CliError('Choose one failure policy.');
+  if (options.failOnChange && options.failCategories.size) throw new CliError('Choose one failure policy.');
   if (paths.length !== 2) throw new CliError('Provide exactly two input files: original.md revised.md. Use --help for usage.');
   return { ...options, paths };
 }
@@ -167,7 +167,7 @@ async function main() {
       process.stdout.write(`${output}\n`, (error) => error ? reject(new CliError('Cannot write the report to stdout.')) : resolve());
     });
   }
-  return report.findings.some(finding => options.failOnChange || finding.category === options.failCategory) ? 1 : 0;
+  return report.findings.some(finding => options.failOnChange || options.failCategories.has(finding.category)) ? 1 : 0;
 }
 
 try { process.exitCode = await main(); }

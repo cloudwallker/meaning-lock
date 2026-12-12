@@ -234,3 +234,14 @@ it('returns counts without source text in summary mode', () => {
   expect(summary.findings).toBeGreaterThan(0);
   expect(result.stdout).not.toContain('Revenue');
 });
+
+it('gates several categories in one comparison and rejects ambiguous policies', () => {
+  const args = [original, revised, '--fail-on-category', 'number', '--fail-on-category', 'link'];
+  const all = run(args);
+  expect(all.status).toBe(1);
+  expect(run([...args, '--format', 'summary']).status).toBe(1);
+  expect(run([original, revised, '--fail-on-category', 'link', '--fail-on-category', 'code']).status).toBe(0);
+  expect(JSON.parse(all.stdout).findings).toEqual(JSON.parse(run([original, revised]).stdout).findings);
+  assertError([...args, '--fail-on-change'], /policy/i);
+  assertError([...args, '--fail-on-category', 'missing'], /category/i);
+});

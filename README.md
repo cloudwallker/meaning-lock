@@ -91,3 +91,7 @@ Rate checks recognize `‰`, `‱`, `千分之` and `万分之`. Rewriting 3‰ 
 An empty fenced block closes on the next line. Numbers in the following prose are still compared, including in CRLF files.
 
 Choose `--format summary` to emit only the finding count, counts by category and sentence totals. It supports `--output` and `--fail-on-change` for CI.
+
+## Gate multiple categories in one pass
+
+Run `node bin/meaning-lock.mjs original.md revised.md --fail-on-category number --fail-on-category date`. A change in either category returns 1. Other findings stay in the report, repeated categories count once, and `--fail-on-change` remains a separate policy.
