@@ -87,3 +87,5 @@ Vitest 覆盖检查规则、报告导出、Worker 边界和 CLI。Playwright 覆
 MIT © 2026 [cloudwallker](https://github.com/cloudwallker)。需求场景参考了 [Humanizer](https://github.com/blader/humanizer) 和 [Humanizer-zh](https://github.com/op7418/Humanizer-zh) 的编辑流程。检查引擎与应用代码独立实现。
 
 比率校对支持千分号、万分号和中文“千分之”“万分之”。将 3‰ 写成 0.3% 时数值等价，误写成 3% 时会标出两侧的完整单位。
+
+空代码块可在下一行直接闭合，后续正文继续检查数字变化，支持 Windows 换行符。

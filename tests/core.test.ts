@@ -124,6 +124,17 @@ describe('comparison rules', () => {
     const result = categories('Use `retry(3)` for retries.', 'Use `retry(5)` for retries.');
     expect(result).toContain('code'); expect(result).not.toContain('number');
   });
+  it('checks numbers after empty fenced blocks for both line endings', () => {
+    for (const marker of ['```', '~~~']) {
+      for (const newline of ['\n', '\r\n']) {
+        const prefix = [marker + 'js', marker, marker, marker, ''].join(newline);
+        const result = categories(prefix + 'The limit is 5.', prefix + 'The limit is 8.');
+        expect(result).toContain('number');
+        expect(result).not.toContain('code');
+      }
+    }
+    expect(categories('~~~\nThe limit is 5.', '~~~\nThe limit is 8.')).toContain('code');
+  });
   it('detects changed fenced code as one segment', () => {
     const report = compareText('```js\nconst retry = 3;\n```', '```js\nconst retry = 5;\n```');
     expect(report.findings.some((f) => f.category === 'code')).toBe(true);

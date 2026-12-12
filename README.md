@@ -87,3 +87,5 @@ The core lives in `src/core`, the workbench in `src/App.tsx`, and the CLI in `bi
 MIT © 2026 [cloudwallker](https://github.com/cloudwallker). The editing workflows of [Humanizer](https://github.com/blader/humanizer) and [Humanizer-zh](https://github.com/op7418/Humanizer-zh) inspired the use case. The checker and application are implemented independently.
 
 Rate checks recognize `‰`, `‱`, `千分之` and `万分之`. Rewriting 3‰ as 0.3% preserves the numeric value, while 3% triggers a change with both units shown.
+
+An empty fenced block closes on the next line. Numbers in the following prose are still compared, including in CRLF files.
