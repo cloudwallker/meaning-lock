@@ -177,3 +177,16 @@ describe('comparison rules', () => {
     expect(first.findings.map((f) => f.id)).toEqual(second.findings.map((f) => f.id));
   });
 });
+
+describe('fractional rates', () => {
+  it.each([
+    ['3‰', '0.3%'], ['千分之3', '30‱'], ['万分之5', '0.05%'], ['−1.2‰', '-0.12%'],
+  ])('normalizes %s and %s without rounding', (a, b) => {
+    expect(categories('费率为' + a + '。', '费率为' + b + '。')).not.toContain('number');
+  });
+  it('retains both units when a rewrite changes the denominator', () => {
+    const report = compareText('费率为3‰。', '费率为3%。');
+    expect(report.findings).toContainEqual(expect.objectContaining({ category: 'number', before: '3‰', after: '3%' }));
+    expect(categories('费率为千分之3。', '费率为万分之3。')).toContain('number');
+  });
+});
