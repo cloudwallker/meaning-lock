@@ -225,3 +225,12 @@ describe('Meaning Lock command line', () => {
     assertError([original, revised, '--output', fixtureRoot], /write|output|directory|EISDIR/i);
   });
 });
+
+it('returns counts without source text in summary mode', () => {
+  const result = run([original, revised, '--format', 'summary', '--fail-on-change']);
+  expect(result.status).toBe(1);
+  const summary = JSON.parse(result.stdout);
+  expect(summary.categories.number).toBeGreaterThan(0);
+  expect(summary.findings).toBeGreaterThan(0);
+  expect(result.stdout).not.toContain('Revenue');
+});

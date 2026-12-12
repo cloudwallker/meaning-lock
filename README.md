@@ -89,3 +89,5 @@ MIT © 2026 [cloudwallker](https://github.com/cloudwallker). The editing workflo
 Rate checks recognize `‰`, `‱`, `千分之` and `万分之`. Rewriting 3‰ as 0.3% preserves the numeric value, while 3% triggers a change with both units shown.
 
 An empty fenced block closes on the next line. Numbers in the following prose are still compared, including in CRLF files.
+
+Choose `--format summary` to emit only the finding count, counts by category and sentence totals. It supports `--output` and `--fail-on-change` for CI.

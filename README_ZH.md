@@ -89,3 +89,5 @@ MIT © 2026 [cloudwallker](https://github.com/cloudwallker)。需求场景参考
 比率校对支持千分号、万分号和中文“千分之”“万分之”。将 3‰ 写成 0.3% 时数值等价，误写成 3% 时会标出两侧的完整单位。
 
 空代码块可在下一行直接闭合，后续正文继续检查数字变化，支持 Windows 换行符。
+
+使用 `--format summary` 可只输出发现总数、各类数量及句子统计，支持 `--output` 和 `--fail-on-change`。
