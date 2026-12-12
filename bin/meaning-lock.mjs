@@ -12,6 +12,7 @@ Options:
   --lang zh|en         HTML report language (default: en)
   --output path        Write the report to a file instead of stdout
   --fail-on-change     Exit 1 when the report contains findings
+  --fail-on-category NAME  Exit 1 for changes in number, date, qualifier, link, code, content or alignment
   --help               Show this help without loading the engine
 
 Use -- before filenames that begin with a dash.
@@ -32,7 +33,7 @@ function parseArgs(args) {
     if (!terminated && arg === '--') { terminated = true; continue; }
     if (!terminated && arg.startsWith('-')) {
       if (arg === '--help') throw new CliError('--help must be used alone.');
-      if (!['--format', '--lang', '--output', '--fail-on-change'].includes(arg)) {
+      if (!['--format', '--lang', '--output', '--fail-on-category', '--fail-on-change'].includes(arg)) {
         throw new CliError(`Unknown option: ${arg}. Use --help for usage.`);
       }
       if (seen.has(arg)) throw new CliError(`Duplicate option: ${arg}. Supply it only once.`);
@@ -46,12 +47,17 @@ function parseArgs(args) {
       if (arg === '--format') {
         if (!['json', 'html', 'summary'].includes(value)) throw new CliError('--format must be json, html or summary.');
         options.format = value;
+      } else if (arg === '--fail-on-category') {
+        if (!['number', 'date', 'qualifier', 'link', 'code', 'content', 'alignment'].includes(value))
+          throw new CliError('Unknown finding category.');
+        options.failCategory = value;
       } else if (arg === '--lang') {
         if (value !== 'zh' && value !== 'en') throw new CliError('--lang must be zh or en.');
         options.lang = value;
       } else options.output = value;
     } else paths.push(arg);
   }
+  if (options.failOnChange && options.failCategory) throw new CliError('Choose one failure policy.');
   if (paths.length !== 2) throw new CliError('Provide exactly two input files: original.md revised.md. Use --help for usage.');
   return { ...options, paths };
 }
@@ -161,7 +167,7 @@ async function main() {
       process.stdout.write(`${output}\n`, (error) => error ? reject(new CliError('Cannot write the report to stdout.')) : resolve());
     });
   }
-  return options.failOnChange && report.findings.length > 0 ? 1 : 0;
+  return report.findings.some(finding => options.failOnChange || finding.category === options.failCategory) ? 1 : 0;
 }
 
 try { process.exitCode = await main(); }

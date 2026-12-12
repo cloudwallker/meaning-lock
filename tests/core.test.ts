@@ -124,6 +124,17 @@ describe('comparison rules', () => {
     const result = categories('Use `retry(3)` for retries.', 'Use `retry(5)` for retries.');
     expect(result).toContain('code'); expect(result).not.toContain('number');
   });
+  it('checks numbers after empty fenced blocks for both line endings', () => {
+    for (const marker of ['```', '~~~']) {
+      for (const newline of ['\n', '\r\n']) {
+        const prefix = [marker + 'js', marker, marker, marker, ''].join(newline);
+        const result = categories(prefix + 'The limit is 5.', prefix + 'The limit is 8.');
+        expect(result).toContain('number');
+        expect(result).not.toContain('code');
+      }
+    }
+    expect(categories('~~~\nThe limit is 5.', '~~~\nThe limit is 8.')).toContain('code');
+  });
   it('detects changed fenced code as one segment', () => {
     const report = compareText('```js\nconst retry = 3;\n```', '```js\nconst retry = 5;\n```');
     expect(report.findings.some((f) => f.category === 'code')).toBe(true);
@@ -175,5 +186,18 @@ describe('comparison rules', () => {
     const first = compareText('营收3亿元。', '营收5亿元。');
     const second = compareText('营收3亿元。', '营收5亿元。');
     expect(first.findings.map((f) => f.id)).toEqual(second.findings.map((f) => f.id));
+  });
+});
+
+describe('fractional rates', () => {
+  it.each([
+    ['3‰', '0.3%'], ['千分之3', '30‱'], ['万分之5', '0.05%'], ['−1.2‰', '-0.12%'],
+  ])('normalizes %s and %s without rounding', (a, b) => {
+    expect(categories('费率为' + a + '。', '费率为' + b + '。')).not.toContain('number');
+  });
+  it('retains both units when a rewrite changes the denominator', () => {
+    const report = compareText('费率为3‰。', '费率为3%。');
+    expect(report.findings).toContainEqual(expect.objectContaining({ category: 'number', before: '3‰', after: '3%' }));
+    expect(categories('费率为千分之3。', '费率为万分之3。')).toContain('number');
   });
 });

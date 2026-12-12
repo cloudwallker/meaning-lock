@@ -28,7 +28,8 @@ export function protectedSpans(text: string, references?: ReadonlyMap<string, st
     const start = match.index + match[1].length;
     const marker = match[2][0];
     const close = new RegExp('(?:^|\\n)[ \\t]{0,3}' + marker + '{' + match[2].length + ',}[ \\t]*(?=\\r?\\n|$)', 'g');
-    close.lastIndex = fence.lastIndex;
+    // Include the opening line break so an immediate closing fence can match.
+    close.lastIndex = fence.lastIndex - (match[0].endsWith('\n') ? 1 : 0);
     const ending = close.exec(text);
     const end = ending ? ending.index + ending[0].length : text.length;
     const raw = text.slice(start, end);

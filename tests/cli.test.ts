@@ -54,6 +54,14 @@ beforeEach(() => {
 afterAll(() => rmSync(fixtureRoot, { recursive: true, force: true }));
 
 describe('Meaning Lock command line', () => {
+  it('can fail CI for one category while preserving the full report', () => {
+    const numbers = run([original, revised, '--fail-on-category', 'number']);
+    const links = run([original, revised, '--fail-on-category', 'link']);
+    expect(numbers.status).toBe(1);
+    expect(links.status).toBe(0);
+    expect(JSON.parse(links.stdout).findings).toEqual(JSON.parse(numbers.stdout).findings);
+    assertError([original, revised, '--fail-on-category', 'unknown'], /category/i);
+  });
   it('shows help successfully without an engine bundle', () => {
     const isolatedBin = join(fixtureRoot, 'isolated-bin');
     mkdirSync(isolatedBin);

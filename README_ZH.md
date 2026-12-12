@@ -21,6 +21,8 @@ Meaning Lock 对比原文与改写稿，将数字、日期、限定词、链接�
 
 内置四组案例：中文财务摘要、英文产品说明、技术文档、等值单位与句段重排。
 
+给 CLI 添加 `--fail-on-category number`，即可让 CI 只针对数字变化返回失败，同时保留所有类别的完整报告。
+
 ## 本地运行
 
 准备 **Node.js 24 或更新版本**和 npm。
@@ -83,5 +85,9 @@ Vitest 覆盖检查规则、报告导出、Worker 边界和 CLI。Playwright 覆
 ## 许可证与需求参考
 
 MIT © 2026 [cloudwallker](https://github.com/cloudwallker)。需求场景参考了 [Humanizer](https://github.com/blader/humanizer) 和 [Humanizer-zh](https://github.com/op7418/Humanizer-zh) 的编辑流程。检查引擎与应用代码独立实现。
+
+比率校对支持千分号、万分号和中文“千分之”“万分之”。将 3‰ 写成 0.3% 时数值等价，误写成 3% 时会标出两侧的完整单位。
+
+空代码块可在下一行直接闭合，后续正文继续检查数字变化，支持 Windows 换行符。
 
 使用 `--format summary` 可只输出发现总数、各类数量及句子统计，支持 `--output` 和 `--fail-on-change`。

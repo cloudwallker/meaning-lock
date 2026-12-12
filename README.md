@@ -21,6 +21,8 @@ Meaning Lock compares an original with an edited version and brings changes to n
 
 The built-in examples cover a Chinese financial summary, an English product description, a technical document, and equivalent units with reordered sentences.
 
+Add `--fail-on-category number` to the CLI to fail CI specifically for numeric changes. The output still includes all categories for human review.
+
 ## Start locally
 
 Use **Node.js 24 or newer** and npm.
@@ -83,5 +85,9 @@ The core lives in `src/core`, the workbench in `src/App.tsx`, and the CLI in `bi
 ## License and inspiration
 
 MIT © 2026 [cloudwallker](https://github.com/cloudwallker). The editing workflows of [Humanizer](https://github.com/blader/humanizer) and [Humanizer-zh](https://github.com/op7418/Humanizer-zh) inspired the use case. The checker and application are implemented independently.
+
+Rate checks recognize `‰`, `‱`, `千分之` and `万分之`. Rewriting 3‰ as 0.3% preserves the numeric value, while 3% triggers a change with both units shown.
+
+An empty fenced block closes on the next line. Numbers in the following prose are still compared, including in CRLF files.
 
 Choose `--format summary` to emit only the finding count, counts by category and sentence totals. It supports `--output` and `--fail-on-change` for CI.
