@@ -8,7 +8,7 @@ const USAGE = `Usage: node bin/meaning-lock.mjs original.md revised.md [options]
 Compare factual details in two local UTF-8 text or Markdown files.
 
 Options:
-  --format json|html|summary   Report format (default: json)
+  --format json|html|summary|locations   Report format (default: json)
   --lang zh|en         HTML report language (default: en)
   --output path        Write the report to a file instead of stdout
   --fail-on-change     Exit 1 when the report contains findings
@@ -45,7 +45,7 @@ function parseArgs(args) {
       }
       i += 1;
       if (arg === '--format') {
-        if (!['json', 'html', 'summary'].includes(value)) throw new CliError('--format must be json, html or summary.');
+        if (!['json', 'html', 'summary', 'locations'].includes(value)) throw new CliError('--format must be json, html, summary or locations.');
         options.format = value;
       } else if (arg === '--fail-on-category') {
         if (!['number', 'date', 'qualifier', 'link', 'code', 'content', 'alignment'].includes(value))
@@ -155,7 +155,21 @@ async function main() {
       categoryCounts[finding.category] = (categoryCounts[finding.category] ?? 0) + 1;
     }
   }
-  const output = options.format === 'summary'
+  const locations = new Map();
+  if (options.format === 'locations') {
+    for (const { beforeIndex, afterIndex, category, kind } of report.findings) {
+      const key = JSON.stringify([beforeIndex, afterIndex]);
+      if (!locations.has(key)) locations.set(key, {
+        originalSentence: beforeIndex === null ? null : beforeIndex + 1,
+        revisedSentence: afterIndex === null ? null : afterIndex + 1,
+        changes: [],
+      });
+      locations.get(key).changes.push({ category, kind });
+    }
+  }
+  const output = options.format === 'locations'
+    ? JSON.stringify([...locations.values()])
+    : options.format === 'summary'
     ? JSON.stringify({ findings: report.findings.length, categories: categoryCounts, sentences: report.stats })
     : options.format === 'html'
     ? engine.renderReportHtml(report, [], options.lang)

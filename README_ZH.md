@@ -95,3 +95,7 @@ MIT © 2026 [cloudwallker](https://github.com/cloudwallker)。需求场景参考
 ## 一次检查多个类别
 
 运行 `node bin/meaning-lock.mjs original.md revised.md --fail-on-category number --fail-on-category date`。数字或日期任一类别出现变化即返回 1。报告仍保留其他类别的发现，重复类别只计算一次，不能同时使用 `--fail-on-change`。
+
+## 仅分享变更位置
+
+`node bin/meaning-lock.mjs original.md revised.md --format locations` 按句子对分组，输出 JSON 格式的原文和改写文本的句子序号（从 1 开始，缺失一侧记为 null），以及各处变化的类别和类型。结果省略正文及匹配值，仍支持原有失败策略。

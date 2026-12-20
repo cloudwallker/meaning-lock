@@ -95,3 +95,7 @@ Choose `--format summary` to emit only the finding count, counts by category and
 ## Gate multiple categories in one pass
 
 Run `node bin/meaning-lock.mjs original.md revised.md --fail-on-category number --fail-on-category date`. A change in either category returns 1. Other findings stay in the report, repeated categories count once, and `--fail-on-change` remains a separate policy.
+
+## Share change locations without the text
+
+`node bin/meaning-lock.mjs original.md revised.md --format locations` groups findings by sentence pair. JSON rows contain one-based original and revised sentence numbers (null for a missing side) plus the category and kind of each change. Neither document text nor matched values are included. Failure policies still apply.

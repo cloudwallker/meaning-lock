@@ -245,3 +245,21 @@ it('gates several categories in one comparison and rejects ambiguous policies', 
   assertError([...args, '--fail-on-change'], /policy/i);
   assertError([...args, '--fail-on-category', 'missing'], /category/i);
 });
+
+it('groups changes at one-based sentence positions without exposing prose', () => {
+  const result = run([original, revised, '--format', 'locations', '--fail-on-category', 'number']);
+  expect(result.status).toBe(1);
+  const locations = JSON.parse(result.stdout);
+  const findings = JSON.parse(run([original, revised]).stdout).findings;
+  expect(locations.length).toBeGreaterThan(0);
+  expect(result.stdout).not.toContain('Revenue');
+  let count = 0;
+  for (const row of locations) {
+    const selected = findings.filter((f: { beforeIndex: number | null; afterIndex: number | null }) =>
+      (f.beforeIndex === null ? null : f.beforeIndex + 1) === row.originalSentence &&
+      (f.afterIndex === null ? null : f.afterIndex + 1) === row.revisedSentence);
+    expect(row.changes).toEqual(selected.map((f: { category: string; kind: string }) => ({ category: f.category, kind: f.kind })));
+    count += row.changes.length;
+  }
+  expect(count).toBe(findings.length);
+});
